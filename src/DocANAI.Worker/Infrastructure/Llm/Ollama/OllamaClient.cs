@@ -141,7 +141,7 @@ public sealed class OllamaClient(
         || ex is TaskCanceledException
         || ex is IOException;
 
-    public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> texts, CancellationToken ct = default)
+    public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> texts, bool truncate, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -160,7 +160,7 @@ public sealed class OllamaClient(
             {
                 Model = _settings.EmbeddingModel,
                 Input = batch.ToList(),
-                Truncate = false
+                Truncate = truncate
             };
             
             var response = await PostAsync<OllamaEmbedRequest, OllamaEmbedResponse>("api/embed", payload, cts.Token)

@@ -131,7 +131,7 @@ public class RunAnalysisCommandHandlerTests
             q => _chunkSettings.QueryPrefix + q.Text,
             q => new[] { (float)q.QuestionNumber });
 
-        _embeddingClient.EmbedAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+        _embeddingClient.EmbedAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(ci => Task.FromResult<IReadOnlyList<float[]>>(
                 ci.Arg<IReadOnlyList<string>>().Select(text => vectorsByText[text]).ToList()));
     }

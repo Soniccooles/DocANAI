@@ -43,7 +43,7 @@ public class RunAnalysisCommandHandler(
         var orderedQuestions = questions.OrderBy(q => q.QuestionNumber).ToList();
         
         var texts = orderedQuestions.Select(q => chunkSettings.Value.QueryPrefix + q.Text).ToList();
-        var questionVectors = await embeddingClient.EmbedAsync(texts, ct);
+        var questionVectors = await embeddingClient.EmbedAsync(texts, truncate: true, ct);
         
         var minSimilarity = searchSettings.Value.MinSimilarity;
         

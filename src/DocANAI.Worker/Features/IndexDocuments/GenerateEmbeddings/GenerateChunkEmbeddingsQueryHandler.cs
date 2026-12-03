@@ -13,6 +13,6 @@ internal sealed class GenerateChunkEmbeddingsQueryHandler(
     public async Task<IReadOnlyList<float[]>> Handle(GenerateChunkEmbeddingsQuery request, CancellationToken ct)
     {
         var texts = request.TextChunks.Select(c => chunkSettings.Value.PassagePrefix + c.Text).ToList();
-        return await embeddingClient.EmbedAsync(texts, ct);
+        return await embeddingClient.EmbedAsync(texts, truncate: false, ct);
     }
 }

@@ -39,7 +39,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ProcessTaskCommand).Assembly));
 
         var embeddingClient = Substitute.For<IEmbeddingClient>();
-        embeddingClient.EmbedAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+        embeddingClient.EmbedAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(ci => Task.FromResult<IReadOnlyList<float[]>>(
                 ci.Arg<IReadOnlyList<string>>().Select(_ => Enumerable.Repeat(1f, 768).ToArray()).ToList()));
         services.AddSingleton(embeddingClient);
