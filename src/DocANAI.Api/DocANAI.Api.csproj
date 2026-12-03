@@ -41,4 +41,8 @@
       <ProjectReference Include="..\DocANAI.Persistence\DocANAI.Persistence.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="DocANAI.Api.Tests"/>
+    </ItemGroup>
+    
 </Project>
