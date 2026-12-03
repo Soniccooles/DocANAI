@@ -28,4 +28,8 @@
     <ProjectReference Include="..\..\src\DocANAI.Api\DocANAI.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="IntegrationTests\" />
+  </ItemGroup>
+
 </Project>

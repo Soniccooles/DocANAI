@@ -4,11 +4,13 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DocANAI.Api.Tests/DocANAI.Api.Tests.csproj" />
+    <Project Path="tests/DocANAI.Worker.Tests/DocANAI.Worker.Tests.csproj" />
   </Folder>
-  <Project Path="src/DocANAI.Api/DocANAI.Api.csproj" />
-  <Project Path="src/DocANAI.Contracts/DocANAI.Contracts.csproj" />
-  <Project Path="src/DocANAI.Migrator/DocANAI.Migrator.csproj" />
-  <Project Path="src/DocANAI.Persistence/DocANAI.Persistence.csproj" />
-  <Project Path="src/DocANAI.Worker/DocANAI.Worker.csproj" />
-  <Project Path="tests/DocANAI.Worker.Tests/DocANAI.Worker.Tests.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/DocANAI.Api/DocANAI.Api.csproj" />
+    <Project Path="src/DocANAI.Contracts/DocANAI.Contracts.csproj" />
+    <Project Path="src/DocANAI.Migrator/DocANAI.Migrator.csproj" />
+    <Project Path="src/DocANAI.Persistence/DocANAI.Persistence.csproj" />
+    <Project Path="src/DocANAI.Worker/DocANAI.Worker.csproj" />
+  </Folder>
 </Solution>
