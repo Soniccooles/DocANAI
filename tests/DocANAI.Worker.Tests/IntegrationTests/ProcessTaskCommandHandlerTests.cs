@@ -5,8 +5,10 @@ using DocANAI.Persistence;
 using DocANAI.Persistence.Entities;
 using DocANAI.Persistence.Entities.ProcessingTasks;
 using DocANAI.Persistence.Entities.Users;
+using DocANAI.Persistence.Repositories.DocumentChunks.Models;
 using DocANAI.Persistence.ValueObjects;
 using DocANAI.Worker.Features.ProcessTask;
+using DocANAI.Worker.Features.RunAnalysis;
 using DocANAI.Worker.Infrastructure.Chunking;
 using DocANAI.Worker.Infrastructure.Llm;
 using DocANAI.Worker.Infrastructure.Parsing;
@@ -28,6 +30,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton(Options.Create(new ChunkSettings()));
+        services.AddSingleton(Options.Create(new SearchSettings()));
         services.AddSingleton(storage);
         services.AddSingleton(answerGenerator);
         services.AddSingleton<IDocumentTextExtractor, DocumentTextExtractor>();
@@ -35,6 +38,12 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         services.AddSingleton<IDocumentChunker, DocumentChunker>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ProcessTaskCommand).Assembly));
 
+        var embeddingClient = Substitute.For<IEmbeddingClient>();
+        embeddingClient.EmbedAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+            .Returns(ci => Task.FromResult<IReadOnlyList<float[]>>(
+                ci.Arg<IReadOnlyList<string>>().Select(_ => Enumerable.Repeat(1f, 768).ToArray()).ToList()));
+        services.AddSingleton(embeddingClient);
+        
         var builder = new ContainerBuilder();
         builder.Populate(services);
         builder.RegisterModule(new PersistenceInfrastructureModule { ConnectionString = ConnectionString });
@@ -99,7 +108,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
             .Returns(_ => new MemoryStream(Encoding.UTF8.GetBytes(text)));
         
         var answerGenerator = Substitute.For<IAnswerGenerator>();
-        answerGenerator.GenerateAnswerAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Question>(), Arg.Any<CancellationToken>())
+        answerGenerator.GenerateAnswerAsync(Arg.Any<string>(), Arg.Any<IReadOnlyList<RelevantChunk>>(), Arg.Any<Question>(), Arg.Any<CancellationToken>())
             .Returns(
                 _ => throw new InvalidOperationException("LLM is unavailable"),
                 _ => "Тестовый ответ");

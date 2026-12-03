@@ -12,6 +12,8 @@ internal sealed class AddManualQuestionsCommandHandler(
     IQuestionsRepository questionsRepository)
     : IRequestHandler<AddManualQuestionsCommand, Result<AddManualQuestionsResponse, string>>
 {
+    private const int MaxQuestionLength = 800;
+    
     public async Task<Result<AddManualQuestionsResponse, string>> Handle(AddManualQuestionsCommand command, CancellationToken ct)
     {
         var maybeTask = await processingTasksRepository.GetByIdAsync(command.TaskId, ct);
@@ -40,7 +42,16 @@ internal sealed class AddManualQuestionsCommandHandler(
 
         if (command.Questions.Any(q => string.IsNullOrWhiteSpace(q.Text)))
             return Result.Failure<AddManualQuestionsResponse, string>("Question text cannot be empty");
-
+        
+        var tooLongQuestionNumbers = command.Questions
+            .Where(q => q.Text.Trim().Length > MaxQuestionLength)
+            .Select(q => q.QuestionNumber)
+            .ToArray();
+        
+        if (tooLongQuestionNumbers.Length > 0)
+            return Result.Failure<AddManualQuestionsResponse, string>(
+                $"Question length must not exceed {MaxQuestionLength} characters. Too long: {string.Join(", ", tooLongQuestionNumbers)}");
+        
         var questions = command.Questions
             .Select(q => Question.Create(
                 IdOf<Question>.New(),
