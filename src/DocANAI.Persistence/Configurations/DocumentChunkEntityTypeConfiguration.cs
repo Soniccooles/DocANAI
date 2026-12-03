@@ -36,12 +36,7 @@ public sealed class DocumentChunkEntityTypeConfiguration : IEntityTypeConfigurat
             .IsRequired(false)
             .HasColumnType("vector(768)")
             .HasColumnName(nameof(DocumentChunk.Embedding).ToSnakeCase());
-
-        builder.HasIndex(x => x.Embedding)
-            .HasMethod("hnsw")
-            .HasOperators("vector_cosine_ops")
-            .HasStorageParameter("m", 16)
-            .HasStorageParameter("ef_construction", 64);
+        
         
         builder.HasOne<SourceDocument>()
             .WithMany()
