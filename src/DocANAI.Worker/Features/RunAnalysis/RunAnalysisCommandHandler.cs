@@ -59,7 +59,7 @@ public class RunAnalysisCommandHandler(
             string answerText;
             if (chunks.Count == 0)
             {
-                answerText = "The document does not contain enough information.";
+                answerText = AnswerGenerator.NoInformationAnswer;
             }
             else
             {
