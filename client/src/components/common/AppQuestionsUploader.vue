@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-
-import { isFileValid } from '../../utils/files'
+import { ref, toRef } from 'vue'
+import type { GetFormatResponse } from '../../types/api'
+import { useFileFormats } from '../../composables/useFileFormats'
 
 const emit = defineEmits<{
   (e: 'fileSelected', file: File): void
 }>()
+
+const props = defineProps<{
+  formats: GetFormatResponse[]
+}>()
+
+const { accept, isValid } = useFileFormats(toRef(props, 'formats'))
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const file = ref<File | null>(null)
@@ -25,7 +31,7 @@ const handleFileChange = (event: Event) => {
 
 const processFile = (f: File) => {
   // TODO: File validation
-  if (!isFileValid(f)) {
+  if (!isValid(f)) {
     file.value = null
     return
   }
@@ -45,7 +51,7 @@ const processFile = (f: File) => {
       class="visually-hidden"
       ref="fileInputRef"
       type="file"
-      accept=".docx,.pdf"
+      :accept="accept"
       @change="handleFileChange"
     >
     <div class="uploader__content">

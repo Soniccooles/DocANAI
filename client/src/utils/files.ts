@@ -1,15 +1,11 @@
-import { VALID_FILE_TYPES, MAX_FILE_SIZE } from "./constants"
+import type { GetFormatResponse } from '../types/api'
 
-export const getFileType = (file: File): string => 
-  file.name.split('.').pop()?.toLowerCase() || ''
+export const getFileType = (file: File): string =>
+    file.name.split('.').pop()?.toLowerCase() || ''
 
-export const isFileValid = (file: File): boolean => {
-  const fileType = getFileType(file)
+export const isFileValid = (file: File, formats: GetFormatResponse[]): boolean => {
+  const extension = `.${getFileType(file)}`
+  const format = formats.find(f => f.extension === extension)
 
-  const isTypeValid = fileType === VALID_FILE_TYPES.TXT ||
-      fileType === VALID_FILE_TYPES.DOCX ||
-      fileType === VALID_FILE_TYPES.PDF ||
-      fileType === VALID_FILE_TYPES.MD
-
-  return isTypeValid && file.size <= MAX_FILE_SIZE
+  return !!format && file.size <= format.maxSize
 }

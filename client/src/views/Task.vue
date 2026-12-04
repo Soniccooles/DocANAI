@@ -21,7 +21,7 @@ import { STEPS, useTaskStore } from '../stores/task.store.ts'
 
 const taskStore = useTaskStore()
 
-const { currentStep, sourceFiles, questionsText, questionsFile, reportObjectName, loading, error } = storeToRefs(taskStore)
+const { currentStep, sourceFiles, questionsText, questionsFile, reportObjectName, inputFormats, loading, formatsError, error } = storeToRefs(taskStore)
 
 const setSourceFiles = (files: File[]) => {
   sourceFiles.value?.push(...files)
@@ -72,7 +72,8 @@ const newTask = () => {
 
 onMounted(async () => {
   try {
-    await taskStore.loadDefaultModelId()
+    await taskStore.loadInputFormats();
+    await taskStore.loadDefaultModelId();
   } catch (err) {
     console.error(err)
   }
@@ -93,7 +94,15 @@ onUnmounted(() => {
     />
     <div v-if="currentStep === 1" class="step">
       <div class="step__source-upload">
-        <AppSourceUploader @filesSelected="setSourceFiles" />
+        <AppSourceUploader 
+          @filesSelected="setSourceFiles" 
+          :formats="inputFormats"
+        />
+        <AppErrorMessage 
+          v-if="formatsError"
+          class="step__error"
+          :text="formatsError"
+        />
         <ul v-if="sourceFiles?.length" class="step__source-files">
           <li
             v-for="(file, index) in sourceFiles"
@@ -135,6 +144,7 @@ onUnmounted(() => {
         <AppQuestionsUploader
           class="step__questions-uploader"
           @fileSelected="setQuestionsFile"
+          :formats="inputFormats"
         />
         <AppUploadedFile
           class="step__questions-file"

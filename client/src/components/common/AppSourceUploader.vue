@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { ACCEPT_FILE_TYPES } from '../../utils/constants'
-import { isFileValid } from '../../utils/files'
+import { ref, toRef } from 'vue'
+import type { GetFormatResponse } from '../../types/api'
+import { useFileFormats } from '../../composables/useFileFormats'
 
 const emit = defineEmits<{
   (e: 'filesSelected', files: File[]): void
 }>()
+
+const props = defineProps<{
+  formats: GetFormatResponse[]
+}>()
+
+const { accept, formatsLabel, isValid } = useFileFormats(toRef(props, 'formats'))
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const isDragover = ref(false)
@@ -39,7 +45,7 @@ const handleDrop = (event: DragEvent) => {
 
 const processFiles = (array: File[]) => {
   // TODO: Files validation
-  if (!array.every(file => isFileValid(file))) {
+  if (!array.every(file => isValid(file))) {
     files.value = []
     return
   }
@@ -63,7 +69,7 @@ const processFiles = (array: File[]) => {
       class="visually-hidden"
       ref="fileInputRef"
       type="file"
-      :accept="ACCEPT_FILE_TYPES"
+      :accept="accept"
       multiple
       @change="handleFilesChange"
     >
@@ -78,7 +84,7 @@ const processFiles = (array: File[]) => {
       <div class="uploader__text">
         <p>
           Выберите файлы или перетащите их сюда<br/>
-          DOCX, PDF, TXT, MD
+          {{ formatsLabel }}
         </p>
       </div>
     </div>

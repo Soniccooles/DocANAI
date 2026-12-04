@@ -37,3 +37,10 @@ export interface GetTaskStatusResponse {
 export type TaskStatus = 'InQueue' | 'Processing' | 'Done' | 'Failed'
 
 export type TaskStage = 'create' | 'upload' | 'questions' | 'start' | 'poll'
+
+export interface GetFormatResponse {
+  extension: string
+  mimeType: string
+  maxSize: number
+  roles: string[]
+}
