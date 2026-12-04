@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using DocANAI.Contracts.DTOs.AIModels;
+using DocANAI.Contracts.DTOs.Formats;
 using StackExchange.Redis;
 
 namespace DocANAI.Api.Infrastructure.Caching;
@@ -10,7 +11,11 @@ public sealed class CacheService(IConnectionMultiplexer redis) : ICacheService
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        Converters = { new ResultConverter<IReadOnlyList<AIModelDto>, string>()},
+        Converters =
+        {
+            new ResultConverter<IReadOnlyList<AIModelDto>, string>(),
+            new ResultConverter<IReadOnlyList<FormatDto>, string>(),
+        },
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
     
