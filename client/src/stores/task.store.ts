@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import api from '../services/api'
 import { TaskError, TaskFailedError, TaskStageError, TaskTimeoutError } from '../utils/errors'
 
-import type { CreateTaskRequest, CreateTaskResponse, AddManualQuestionsRequest, StartTaskResponse, GetTaskStatusResponse, TaskStage } from '../types/api'
+import type { CreateTaskRequest, CreateTaskResponse, AddManualQuestionsRequest, StartTaskResponse, GetTaskStatusResponse, TaskStage, GetFormatResponse } from '../types/api'
 
 export const STEPS = [
   { title: 'Добавьте источники' },
@@ -19,11 +19,13 @@ export const useTaskStore = defineStore('task', () => {
   const sourceFiles = ref<File[]>([])
   const questionsText = ref('')
   const questionsFile = ref<File | null>(null)
+  const inputFormats = ref<GetFormatResponse[]>([])
 
   const taskId = ref<string | null>(null)
   const reportObjectName = ref<string | null>(null)
 
   const loading = ref(false)
+  const formatsError = ref<string | null>(null)
   const error = ref<string | null>(null)
   let pollInterval: number | null = null
 
@@ -53,6 +55,19 @@ export const useTaskStore = defineStore('task', () => {
     }
   }
 
+  const loadInputFormats = async () => {
+    if (inputFormats.value.length) return
+    
+    formatsError.value = null
+    
+    try {
+      const { data } = await api.get<GetFormatResponse[]>('/formats', { params: { role: 'Input' } })
+      inputFormats.value = data
+    } catch (err: any) {
+      formatsError.value = 'Не удалось загрузить список форматов'
+    }
+  }
+  
   const goToNextStep = () => {
     if (currentStep.value < STEPS.length) currentStep.value++
   }
@@ -214,14 +229,17 @@ export const useTaskStore = defineStore('task', () => {
     questionsText,
     questionsFile,
     taskId,
+    inputFormats,
     reportObjectName,
     loading,
+    formatsError,
     error,
     loadDefaultModelId,
     resetTask,
     goToNextStep,
     goToPreviousStep,
     submitTask,
-    downloadReport
+    downloadReport,
+    loadInputFormats
   }
 })

@@ -140,7 +140,7 @@ namespace DocANAI.Persistence.Migrations
                     b.ToTable("document_chunk", (string)null);
                 });
 
-            modelBuilder.Entity("DocANAI.Persistence.Entities.Format", b =>
+            modelBuilder.Entity("DocANAI.Persistence.Entities.Formats.Format", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(20)
@@ -157,6 +157,10 @@ namespace DocANAI.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("mime_type");
 
+                    b.Property<int>("Roles")
+                        .HasColumnType("integer")
+                        .HasColumnName("roles");
+
                     b.HasKey("Id");
 
                     b.ToTable("format", (string)null);
@@ -166,31 +170,36 @@ namespace DocANAI.Persistence.Migrations
                         {
                             Id = ".pdf",
                             MaxSize = 104857600,
-                            MimeType = "application/pdf"
+                            MimeType = "application/pdf",
+                            Roles = 1
                         },
                         new
                         {
                             Id = ".docx",
                             MaxSize = 104857600,
-                            MimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            MimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                            Roles = 3
                         },
                         new
                         {
                             Id = ".xlsx",
                             MaxSize = 104857600,
-                            MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            Roles = 2
                         },
                         new
                         {
                             Id = ".txt",
                             MaxSize = 104857600,
-                            MimeType = "text/plain"
+                            MimeType = "text/plain",
+                            Roles = 1
                         },
                         new
                         {
                             Id = ".md",
                             MaxSize = 104857600,
-                            MimeType = "text/markdown"
+                            MimeType = "text/markdown",
+                            Roles = 1
                         });
                 });
 
@@ -634,7 +643,7 @@ namespace DocANAI.Persistence.Migrations
 
             modelBuilder.Entity("DocANAI.Persistence.Entities.QuestionFile", b =>
                 {
-                    b.HasOne("DocANAI.Persistence.Entities.Format", null)
+                    b.HasOne("DocANAI.Persistence.Entities.Formats.Format", null)
                         .WithMany()
                         .HasForeignKey("Extension")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -655,7 +664,7 @@ namespace DocANAI.Persistence.Migrations
 
             modelBuilder.Entity("DocANAI.Persistence.Entities.Report", b =>
                 {
-                    b.HasOne("DocANAI.Persistence.Entities.Format", null)
+                    b.HasOne("DocANAI.Persistence.Entities.Formats.Format", null)
                         .WithMany()
                         .HasForeignKey("Extension")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -670,7 +679,7 @@ namespace DocANAI.Persistence.Migrations
 
             modelBuilder.Entity("DocANAI.Persistence.Entities.SourceDocument", b =>
                 {
-                    b.HasOne("DocANAI.Persistence.Entities.Format", null)
+                    b.HasOne("DocANAI.Persistence.Entities.Formats.Format", null)
                         .WithMany()
                         .HasForeignKey("Extension")
                         .OnDelete(DeleteBehavior.Restrict)

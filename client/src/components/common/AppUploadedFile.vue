@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { VALID_FILE_TYPES } from '../../utils/constants'
 import { getFileType } from '../../utils/files'
 
 import txtIcon from '../../assets/icons/txt.svg'
@@ -18,10 +17,10 @@ const emit = defineEmits<{
 }>()
 
 const ICONS: Record<string, string> = {
-  [VALID_FILE_TYPES.TXT]: txtIcon,
-  [VALID_FILE_TYPES.MD]: mdIcon,
-  [VALID_FILE_TYPES.DOCX]: docxIcon,
-  [VALID_FILE_TYPES.PDF]: pdfIcon,
+  txt: txtIcon,
+  md: mdIcon,
+  docx: docxIcon,
+  pdf: pdfIcon,
 }
 
 const iconSrc = computed(() => ICONS[getFileType(props.file)] ?? defaultIcon)

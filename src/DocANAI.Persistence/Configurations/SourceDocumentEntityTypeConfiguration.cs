@@ -1,4 +1,5 @@
 ﻿using DocANAI.Persistence.Entities;
+using DocANAI.Persistence.Entities.Formats;
 using DocANAI.Persistence.Entities.ProcessingTasks;
 using DocANAI.Persistence.Entities.Users;
 using DocANAI.Persistence.Extensions;

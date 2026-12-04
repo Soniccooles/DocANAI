@@ -1,4 +1,4 @@
-﻿using DocANAI.Persistence.Entities;
+﻿using DocANAI.Persistence.Entities.Formats;
 using DocANAI.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -28,10 +28,14 @@ public class FormatEntityTypeConfiguration : IEntityTypeConfiguration<Format>
             .HasMaxLength(100)
             .HasColumnName(nameof(Format.MimeType).ToSnakeCase());
         
-        builder.HasData(Format.Create(".pdf", MaxFileSize, "application/pdf"),
-            Format.Create(".docx", MaxFileSize, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
-            Format.Create(".xlsx", MaxFileSize, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-            Format.Create(".txt", MaxFileSize, "text/plain"),
-            Format.Create(".md", MaxFileSize, "text/markdown"));
+        builder.Property(x => x.Roles)
+            .IsRequired()
+            .HasColumnName(nameof(Format.Roles).ToSnakeCase());
+        
+        builder.HasData(Format.Create(".pdf", MaxFileSize, "application/pdf", FileRoles.Input),
+            Format.Create(".docx", MaxFileSize, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", FileRoles.InputOutput),
+            Format.Create(".xlsx", MaxFileSize, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", FileRoles.Output),
+            Format.Create(".txt", MaxFileSize, "text/plain", FileRoles.Input),
+            Format.Create(".md", MaxFileSize, "text/markdown", FileRoles.Input));
     }
 }
