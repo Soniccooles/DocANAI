@@ -31,7 +31,7 @@ builder.ConfigureServices((context, services) =>
     services.AddTransient<IOllamaClient>(sp => sp.GetRequiredService<OllamaClient>());
     services.AddSingleton<IObjectStorageService, MinioObjectStorageService>();
     services.AddSingleton<DocumentTextExtractorResolver>();
-    services.AddSingleton<IExcelReportBuilder, ExcelReportBuilder>();
+    services.AddSingleton<IReportBuilder, ExcelReportBuilder>();
     services.AddSingleton<IDocumentChunker, DocumentChunker>();
     services.AddScoped<IAnswerGenerator, AnswerGenerator>();
     services.AddHostedService<OllamaModelLoader>();

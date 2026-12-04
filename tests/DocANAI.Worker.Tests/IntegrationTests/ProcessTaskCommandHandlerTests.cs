@@ -35,7 +35,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         services.AddSingleton(storage);
         services.AddSingleton(answerGenerator);
         services.AddSingleton<DocumentTextExtractorResolver>();
-        services.AddSingleton<IExcelReportBuilder, ExcelReportBuilder>();
+        services.AddSingleton<IReportBuilder, ExcelReportBuilder>();
         services.AddSingleton<IDocumentChunker, DocumentChunker>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ProcessTaskCommand).Assembly));
 

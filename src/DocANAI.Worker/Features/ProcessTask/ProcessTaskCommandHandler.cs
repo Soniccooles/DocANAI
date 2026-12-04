@@ -47,7 +47,7 @@ internal sealed class ProcessTaskCommandHandler(
             await mediator.Send(new RunAnalysisCommand(taskId), ct);
 
             logger.LogInformation("Task {TaskId}: Generating report...", (Guid)taskId);
-            await mediator.Send(new BuildExcelReportCommand(taskId), ct);
+            await mediator.Send(new BuildReportCommand(taskId), ct);
 
             task.Complete();
             await repository.UpdateAsync(task, ct);
