@@ -1,10 +1,12 @@
 using System.Text;
 
-namespace DocANAI.Worker.Infrastructure.Parsing;
+namespace DocANAI.Worker.Infrastructure.Parsing.Extractors;
 
-internal static class TxtDocumentTextExtractor
+internal sealed class MdDocumentTextExtractor : IDocumentTextExtractor
 {
-    public static async Task<string> ExtractAsync(Stream content, CancellationToken ct)
+    public IReadOnlyCollection<string> SupportedExtensions { get; } = [".md"];
+    
+    public async Task<string> ExtractAsync(Stream content, CancellationToken ct =  default)
     {
         byte[] bytes = await TextDocumentDecoder.ReadAllBytesAsync(content, ct);
 

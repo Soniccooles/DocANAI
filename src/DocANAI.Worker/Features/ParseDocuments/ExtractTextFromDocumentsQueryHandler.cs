@@ -8,7 +8,7 @@ namespace DocANAI.Worker.Features.ParseDocuments;
 internal sealed class ExtractTextFromDocumentsQueryHandler(
     ISourceDocumentsRepository sourceDocumentsRepository,
     IObjectStorageService storageService,
-    IDocumentTextExtractor textExtractor
+    DocumentTextExtractorResolver extractorResolver
     ) : IRequestHandler<ExtractTextFromDocumentsQuery, IReadOnlyList<ExtractedDocument>>
 {
     public async Task<IReadOnlyList<ExtractedDocument>> Handle(ExtractTextFromDocumentsQuery request, CancellationToken ct)
@@ -20,8 +20,11 @@ internal sealed class ExtractTextFromDocumentsQueryHandler(
         
         foreach (var document in sourceDocuments)
         {
+            var extractor = extractorResolver.Resolve(document.Extension);
+            
             await using var stream = await storageService.DownloadAsync(document.FilePath, ct);
-            var text = await textExtractor.ExtractAsync(document.Extension, stream, ct);
+            
+            var text = await extractor.ExtractAsync(stream, ct);
 
             resultDocuments.Add(new ExtractedDocument(document.Id, document.Filename, text));
         }

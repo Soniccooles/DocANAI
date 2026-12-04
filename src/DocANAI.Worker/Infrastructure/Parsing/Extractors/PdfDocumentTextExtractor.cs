@@ -1,11 +1,13 @@
 using System.Text;
 using UglyToad.PdfPig;
 
-namespace DocANAI.Worker.Infrastructure.Parsing;
+namespace DocANAI.Worker.Infrastructure.Parsing.Extractors;
 
-internal static class PdfDocumentTextExtractor
+internal sealed class PdfDocumentTextExtractor : IDocumentTextExtractor
 {
-    public static Task<string> ExtractAsync(Stream content, CancellationToken ct)
+    public IReadOnlyCollection<string> SupportedExtensions { get; } = [".pdf"];
+    
+    public Task<string> ExtractAsync(Stream content, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 

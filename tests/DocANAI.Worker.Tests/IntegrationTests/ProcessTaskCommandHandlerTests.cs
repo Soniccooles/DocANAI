@@ -12,6 +12,7 @@ using DocANAI.Worker.Features.RunAnalysis;
 using DocANAI.Worker.Infrastructure.Chunking;
 using DocANAI.Worker.Infrastructure.Llm;
 using DocANAI.Worker.Infrastructure.Parsing;
+using DocANAI.Worker.Infrastructure.Parsing.Extractors;
 using DocANAI.Worker.Infrastructure.Reports;
 using DocANAI.Worker.Infrastructure.Storage;
 using MediatR;
@@ -33,7 +34,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         services.AddSingleton(Options.Create(new SearchSettings()));
         services.AddSingleton(storage);
         services.AddSingleton(answerGenerator);
-        services.AddSingleton<IDocumentTextExtractor, DocumentTextExtractor>();
+        services.AddSingleton<DocumentTextExtractorResolver>();
         services.AddSingleton<IExcelReportBuilder, ExcelReportBuilder>();
         services.AddSingleton<IDocumentChunker, DocumentChunker>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ProcessTaskCommand).Assembly));
@@ -47,7 +48,11 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         var builder = new ContainerBuilder();
         builder.Populate(services);
         builder.RegisterModule(new PersistenceInfrastructureModule { ConnectionString = ConnectionString });
-
+        builder.RegisterAssemblyTypes(typeof(ProcessTaskCommand).Assembly)
+            .AssignableTo<IDocumentTextExtractor>()
+            .As<IDocumentTextExtractor>()
+            .SingleInstance();
+        
         return builder.Build();
     }
 
