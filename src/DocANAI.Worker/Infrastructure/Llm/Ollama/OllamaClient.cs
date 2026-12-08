@@ -39,12 +39,11 @@ public sealed class OllamaClient(
     
     public async Task<List<string>> GetAvailableModelsAsync(CancellationToken ct = default)
     {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(TimeSpan.FromSeconds(_settings.GetAvailableModelsTimeoutSeconds));
-        
-        using var response = await httpClient.GetAsync("api/tags", cts.Token).ConfigureAwait(false);
-        
-        var result = await ReadResponseAsync<OllamaGetAvailableModelsResponse>(response, cts.Token).ConfigureAwait(false);
+        var result = await ExecuteWithRetryAsync(async token =>
+        {
+            using var response = await httpClient.GetAsync("api/tags", token).ConfigureAwait(false);
+            return await ReadResponseAsync<OllamaGetAvailableModelsResponse>(response, token).ConfigureAwait(false);
+        }, _settings.GetAvailableModelsTimeoutSeconds, ct).ConfigureAwait(false);
 
         return result?.Models.Select(m => m.Name).ToList() ?? [];
     }
@@ -67,42 +66,16 @@ public sealed class OllamaClient(
             Options = ollamaOptions
         };
 
-        var attempt = 0;
-        Exception? lastException = null;
-
-        while (attempt < _settings.MaxRetries)
+        return await ExecuteWithRetryAsync(async token =>
         {
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(_settings.GenerateTimeoutSeconds));
-            attempt++;
+            var result = await PostAsync<OllamaGenerateRequest, OllamaGenerateResponse>("api/generate", payload, token)
+                .ConfigureAwait(false);
 
-            try
-            {
-                var result = await PostAsync<OllamaGenerateRequest, OllamaGenerateResponse>("api/generate", payload, cts.Token)
-                    .ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(result?.Response))
+                throw new InvalidOperationException("Ollama returned an empty response");
 
-                if (string.IsNullOrWhiteSpace(result?.Response))
-                    throw new InvalidOperationException("Ollama returned an empty response");
-
-                return result.Response.Trim();
-            }
-            catch (Exception ex) when (attempt < _settings.MaxRetries && IsTransient(ex))
-            {
-                lastException = ex;
-                logger.LogWarning(
-                    ex,
-                    "Ollama request failed (attempt {Attempt}/{MaxRetries}), retrying in {Delay}s",
-                    attempt,
-                    _settings.MaxRetries,
-                    _settings.RetryDelaySeconds);
-
-                await Task.Delay(TimeSpan.FromSeconds(_settings.RetryDelaySeconds), ct).ConfigureAwait(false);
-            }
-        }
-
-        throw new InvalidOperationException(
-            $"Ollama request failed after {_settings.MaxRetries} attempts",
-            lastException);
+            return result.Response.Trim();
+        }, _settings.GenerateTimeoutSeconds, ct).ConfigureAwait(false);
     }
     
     private async Task<TResponse?> PostAsync<TRequest, TResponse>(string path, TRequest payload, CancellationToken ct)
@@ -132,6 +105,34 @@ public sealed class OllamaClient(
         return await JsonSerializer.DeserializeAsync<TResponse>(stream, JsonOptions, ct).ConfigureAwait(false);
     }
     
+    private async Task<T> ExecuteWithRetryAsync<T>(
+        Func<CancellationToken, Task<T>> action,
+        int timeoutSeconds,
+        CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+
+            try
+            {
+                return await action(cts.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (attempt < _settings.MaxRetries && !ct.IsCancellationRequested && IsTransient(ex))
+            {
+                logger.LogWarning(
+                    ex,
+                    "Ollama request failed (attempt {Attempt}/{MaxRetries}), retrying in {Delay}s",
+                    attempt,
+                    _settings.MaxRetries,
+                    _settings.RetryDelaySeconds);
+
+                await Task.Delay(TimeSpan.FromSeconds(_settings.RetryDelaySeconds), ct).ConfigureAwait(false);
+            }
+        }
+    }
+    
     private static bool IsTransient(Exception ex) =>
         ex is HttpRequestException httpEx && (
             httpEx.StatusCode is null
@@ -153,22 +154,21 @@ public sealed class OllamaClient(
         
         foreach (var batch in texts.Chunk(_settings.EmbeddingBatchSize))
         {
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(_settings.EmbeddingTimeoutSeconds));
-
-            var payload = new OllamaEmbedRequest()
+            var payload = new OllamaEmbedRequest
             {
                 Model = _settings.EmbeddingModel,
                 Input = batch.ToList(),
                 Truncate = truncate
             };
-            
-            var response = await PostAsync<OllamaEmbedRequest, OllamaEmbedResponse>("api/embed", payload, cts.Token)
-                .ConfigureAwait(false);
-            
+
+            var response = await ExecuteWithRetryAsync(
+                token => PostAsync<OllamaEmbedRequest, OllamaEmbedResponse>("api/embed", payload, token),
+                _settings.EmbeddingTimeoutSeconds,
+                ct).ConfigureAwait(false);
+
             if (response is null || response.Embeddings.Count != batch.Length)
                 throw new InvalidOperationException($"Embeddings count mismatch. Ollama returned {response?.Embeddings.Count ?? 0} embeddings for {batch.Length} texts");
-            
+
             result.AddRange(response.Embeddings);
         }
         
