@@ -13,12 +13,13 @@ public class BuildReportCommandHandler(
     IAnswersRepository answersRepository,
     IQuestionsRepository questionsRepository,
     IReportsRepository reportsRepository,
-    IReportBuilder reportBuilder,
+    ReportBuilderResolver reportBuilderResolver,
     IObjectStorageService storageService)
     : IRequestHandler<BuildReportCommand>
 {
     public async Task Handle(BuildReportCommand request, CancellationToken ct)
     {
+        var reportBuilder = reportBuilderResolver.Resolve(request.ReportExtension);
         var questions = await questionsRepository.GetByTaskIdAsync(request.TaskId, ct);
         var answers = await answersRepository.GetAnswersByTaskIdAsync(request.TaskId, ct);
 

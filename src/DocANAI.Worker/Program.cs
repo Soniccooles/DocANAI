@@ -31,7 +31,7 @@ builder.ConfigureServices((context, services) =>
     services.AddTransient<IOllamaClient>(sp => sp.GetRequiredService<OllamaClient>());
     services.AddSingleton<IObjectStorageService, MinioObjectStorageService>();
     services.AddSingleton<DocumentTextExtractorResolver>();
-    services.AddSingleton<IReportBuilder, ExcelReportBuilder>();
+    services.AddSingleton<ReportBuilderResolver>();
     services.AddSingleton<IDocumentChunker, DocumentChunker>();
     services.AddScoped<IAnswerGenerator, AnswerGenerator>();
     services.AddHostedService<OllamaModelLoader>();
@@ -45,13 +45,20 @@ builder.ConfigureContainer<ContainerBuilder>((context, containerBuilder) =>
 {
     var connectionString = context.Configuration
         .GetConnectionString("DefaultConnection");
+    
     containerBuilder.RegisterModule(new PersistenceInfrastructureModule
     {
         ConnectionString = connectionString
     });
+    
     containerBuilder.RegisterAssemblyTypes(typeof(Program).Assembly)
         .AssignableTo<IDocumentTextExtractor>()
         .As<IDocumentTextExtractor>()
+        .SingleInstance();
+    
+    containerBuilder.RegisterAssemblyTypes(typeof(Program).Assembly)
+        .AssignableTo<IReportBuilder>()
+        .As<IReportBuilder>()
         .SingleInstance();
 });
 
