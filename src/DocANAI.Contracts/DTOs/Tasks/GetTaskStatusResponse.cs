@@ -4,5 +4,5 @@ public record GetTaskStatusResponse(
     Guid TaskId,
     string ObjectName,
     bool IsReady,
-    string? Status
+    ProcessingTaskStatus Status
 );

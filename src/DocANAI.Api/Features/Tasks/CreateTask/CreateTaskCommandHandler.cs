@@ -43,7 +43,7 @@ internal sealed class CreateTaskCommandHandler(
         return Result.Success<CreateTaskResponse, string>(new CreateTaskResponse(
             taskId,
             command.ModelId,
-            task.Status.ToString(),
+            task.Status.ToContract(),
             ResolveOllamaModelName(model)));
     }
 

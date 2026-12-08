@@ -28,7 +28,7 @@ internal sealed class GetTaskStatusCommandHandler(
                 command.TaskId,
                 string.Empty,
                 false,
-                task.Status.ToString()
+                task.Status.ToContract()
             );
         }
 
@@ -37,7 +37,7 @@ internal sealed class GetTaskStatusCommandHandler(
             command.TaskId,
             report.FilePath,
             true,
-            task.Status.ToString()
+            task.Status.ToContract()
         );
     }
 }
