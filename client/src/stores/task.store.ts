@@ -169,8 +169,8 @@ export const useTaskStore = defineStore('task', () => {
             reject(new TaskFailedError("An error occurred while handling files"))
             return
           }
-          
-          if (data.isReady && data.objectName) {
+
+          if (data.status === 'Done' && data.objectName) {
             reportObjectName.value = data.objectName
             clearInterval(pollInterval!)
             resolve(data.objectName)

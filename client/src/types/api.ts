@@ -30,7 +30,6 @@ export interface StartTaskResponse {
 export interface GetTaskStatusResponse {
   taskId: string
   objectName: string
-  isReady: boolean
   status: TaskStatus
 }
 
