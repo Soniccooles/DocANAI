@@ -30,7 +30,7 @@ public class BuildReportCommandHandler(
             })
             .ToList();
 
-        var reportObjectName = $"reports/{request.TaskId:N}/{Guid.NewGuid()}{reportBuilder.Extension}";
+        var reportObjectName = $"reports/{(Guid)request.TaskId:N}/{Guid.NewGuid()}{reportBuilder.Extension}";
         await using (var reportStream = reportBuilder.Build(reportRows))
         {
             await storageService.UploadAsync(reportObjectName, reportStream, reportBuilder.ContentType, ct);
