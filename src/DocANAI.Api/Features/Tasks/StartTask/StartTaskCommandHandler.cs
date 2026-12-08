@@ -1,5 +1,7 @@
 using CSharpFunctionalExtensions;
 using DocANAI.Contracts.Messages;
+using DocANAI.Persistence.Entities.Formats;
+using DocANAI.Persistence.Repositories.Formats;
 using DocANAI.Persistence.Repositories.ProcessingTasks;
 using DocANAI.Persistence.Repositories.Questions;
 using DocANAI.Persistence.Repositories.SourceDocuments;
@@ -14,6 +16,7 @@ internal sealed class StartTaskCommandHandler(
     IProcessingTasksRepository processingTasksRepository,
     ISourceDocumentsRepository sourceDocumentsRepository,
     IQuestionsRepository questionsRepository,
+    IFormatsRepository formatsRepository,
     IPublishEndpoint publishEndpoint)
     : IRequestHandler<StartTaskCommand, Result<StartTaskResponse, string>>
 {
@@ -39,10 +42,19 @@ internal sealed class StartTaskCommandHandler(
         if (questions.Count == 0)
             return Result.Failure<StartTaskResponse, string>("At least one question is required");
 
+        var outputFormats = await formatsRepository.GetByRoleAsync(FileRoles.Output, ct);
+        var reportFormat = outputFormats.FirstOrDefault(f =>
+            string.Equals(f.Extension, command.ReportFormat, StringComparison.OrdinalIgnoreCase));
+
+        if (reportFormat is null)
+            return Result.Failure<StartTaskResponse, string>(
+                $"Report format '{command.ReportFormat}' is not supported. Supported: {string.Join(", ", outputFormats.Select(f => f.Extension))}");
+        
         task.Start();
+        
         await processingTasksRepository.UpdateAsync(task, ct);
 
-        await publishEndpoint.Publish(new ProcessTaskMessage(command.TaskId), ct);
+        await publishEndpoint.Publish(new ProcessTaskMessage(command.TaskId, reportFormat.Extension), ct);
 
         return Result.Success<StartTaskResponse, string>(
             new StartTaskResponse(command.TaskId, task.Status.ToContract()));

@@ -23,7 +23,7 @@ public sealed class StartTaskEndpoint(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Start([FromRoute] Guid taskId, CancellationToken ct)
+    public async Task<IActionResult> Start([FromRoute] Guid taskId, [FromQuery] string reportFormat = ".xlsx", CancellationToken ct = default)
     {
         var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out var userGuid))
@@ -33,7 +33,8 @@ public sealed class StartTaskEndpoint(IMediator mediator) : ControllerBase
 
         var command = new StartTaskCommand(
             IdOf<ProcessingTask>.From(taskId),
-            IdOf<User>.From(userGuid));
+            IdOf<User>.From(userGuid),
+            reportFormat);
 
         var result = await mediator.Send(command, ct);
 
