@@ -21,7 +21,7 @@ import { STEPS, useTaskStore } from '../stores/task.store.ts'
 
 const taskStore = useTaskStore()
 
-const { currentStep, sourceFiles, questionsText, questionsFile, reportObjectName, inputFormats, loading, formatsError, error } = storeToRefs(taskStore)
+const { currentStep, sourceFiles, questionsText, questionsFile, reportObjectName, inputFormats, outputFormats, selectedReportFormat, loading, formatsError, error } = storeToRefs(taskStore)
 
 const setSourceFiles = (files: File[]) => {
   sourceFiles.value?.push(...files)
@@ -72,7 +72,7 @@ const newTask = () => {
 
 onMounted(async () => {
   try {
-    await taskStore.loadInputFormats();
+    await taskStore.loadFormats();
     await taskStore.loadDefaultModelId();
   } catch (err) {
     console.error(err)
@@ -153,6 +153,18 @@ onUnmounted(() => {
           @fileRemove="removeQuestionsFile"
         />
       </div>
+      <label v-if="outputFormats.length" class="step__report-format">
+        Формат отчёта
+        <select v-model="selectedReportFormat" class="step__report-format-select">
+          <option
+              v-for="format in outputFormats"
+              :key="format.extension"
+              :value="format.extension"
+          >
+            {{ format.extension.slice(1).toUpperCase() }}
+          </option>
+        </select>
+      </label>
       <AppButton
         class="step__button"
         :text="'Получить ответы'"
