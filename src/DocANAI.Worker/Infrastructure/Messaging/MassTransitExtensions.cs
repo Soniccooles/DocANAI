@@ -15,9 +15,15 @@ public static class MassTransitExtensions
         var password = configuration["RabbitMQ:Password"] ?? "guest";
         var virtualHost = configuration["RabbitMQ:VirtualHost"] ?? "/";
 
+        var retrySection = configuration.GetSection(MessageRetrySettings.SectionName);
+        services.Configure<MessageRetrySettings>(retrySection);
+        var retrySettings = retrySection.Get<MessageRetrySettings>() ?? new MessageRetrySettings();
+        var retryIntervals = retrySettings.IntervalsSeconds.Select(s => TimeSpan.FromSeconds(s)).ToArray();
+        
         services.AddMassTransit(busConfigurator =>
         {
-            busConfigurator.AddConsumer<ProcessTaskConsumer>();
+            busConfigurator.AddConsumer<ProcessTaskConsumer>((_, consumer) =>
+                consumer.UseMessageRetry(retry => retry.Intervals(retryIntervals)));
 
             busConfigurator.UsingRabbitMq((context, cfg) =>
             {

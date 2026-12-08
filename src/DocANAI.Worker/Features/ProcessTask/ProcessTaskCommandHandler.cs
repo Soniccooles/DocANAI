@@ -55,6 +55,12 @@ internal sealed class ProcessTaskCommandHandler(
         }
         catch (Exception ex)
         {
+            if (!request.IsLastAttempt)
+            {
+                logger.LogWarning(ex, "Processing failed for task {TaskId}, will be retried", (Guid)taskId);
+                throw;
+            }
+
             logger.LogError(ex, "Processing failed for task {TaskId}", (Guid)taskId);
             await FailTaskAsync(taskId, ct);
             throw;

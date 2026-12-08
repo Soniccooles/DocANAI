@@ -38,15 +38,19 @@ public class BuildReportCommandHandler(
         }
 
         var existingReport = await reportsRepository.GetByTaskIdAsync(request.TaskId, ct);
-        if (existingReport.HasNoValue)
+        if (existingReport.HasValue)
         {
-            var report = Report.Create(
-                IdOf<Report>.New(),
-                request.TaskId,
-                reportBuilder.Extension,
-                reportObjectName);
-
-            await reportsRepository.AddAsync(report, ct);
+            existingReport.Value.ReplaceFile(reportBuilder.Extension, reportObjectName);
+            await reportsRepository.UpdateAsync(existingReport.Value, ct);
+            return;
         }
+        
+        var report = Report.Create(
+            IdOf<Report>.New(),
+            request.TaskId,
+            reportBuilder.Extension,
+            reportObjectName);
+
+        await reportsRepository.AddAsync(report, ct);
     }
 }

@@ -4,5 +4,5 @@ using MediatR;
 
 namespace DocANAI.Worker.Features.ProcessTask;
 
-public sealed record ProcessTaskCommand(IdOf<ProcessingTask> TaskId, string ReportFormat)
+public sealed record ProcessTaskCommand(IdOf<ProcessingTask> TaskId, string ReportFormat, bool IsLastAttempt)
     : IRequest;

@@ -80,7 +80,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         await using var scope = container.BeginLifetimeScope();
         var mediator = scope.Resolve<IMediator>();
 
-        await mediator.Send(new ProcessTaskCommand(taskId, ".xlsx"));
+        await mediator.Send(new ProcessTaskCommand(taskId, ".xlsx", true));
     }
 
     private async Task RestartTaskAsync(IdOf<ProcessingTask> taskId)
