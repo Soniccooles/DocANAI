@@ -5,18 +5,18 @@ using MediatR;
 namespace DocANAI.Api.Features.DownloadReport;
 
 internal sealed class DownloadReportQueryHandler(IMinioService minioService)
-    : IRequestHandler<DownloadReportQuery, Result<Stream, string>>
+    : IRequestHandler<DownloadReportQuery, Result<DownloadedFile, string>>
 {
-    public async Task<Result<Stream, string>> Handle(DownloadReportQuery request, CancellationToken ct)
+    public async Task<Result<DownloadedFile, string>> Handle(DownloadReportQuery request, CancellationToken ct)
     {
         try
         {
-            var stream = await minioService.DownloadFileAsync(request.ObjectName);
-            return Result.Success<Stream, string>(stream);
+            var file = await minioService.DownloadFileAsync(request.ObjectName);
+            return Result.Success<DownloadedFile, string>(file);
         }
         catch (Exception ex)
         {
-            return Result.Failure<Stream, string>($"Failed to download file: {ex.Message}");
+            return Result.Failure<DownloadedFile, string>($"Failed to download file: {ex.Message}");
         }
     }
 }

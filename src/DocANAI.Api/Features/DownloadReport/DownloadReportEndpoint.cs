@@ -16,11 +16,11 @@ namespace DocANAI.Api.Features.DownloadReport;
 public sealed class DownloadReportEndpoint(IMediator mediator) : ControllerBase
 {
     /// <summary>
-    /// Downloads an Excel report file associated with the task
+    /// Downloads a report file associated with the task
     /// </summary>
     /// <param name="objectName">Unique path/name of the object in S3 bucket</param>
     /// <param name="ct">Cancellation token</param>
-    /// <returns>Excel file stream as an attachment</returns>
+    /// <returns>Report file stream as an attachment</returns>
     /// <response code="200">File downloaded successfully</response>
     /// <response code="400">Invalid object name</response>
     /// <response code="401">User not authenticated</response>
@@ -47,6 +47,6 @@ public sealed class DownloadReportEndpoint(IMediator mediator) : ControllerBase
         }
 
         var fileName = Path.GetFileName(objectName);
-        return File(result.Value, "application/octet-stream", fileName);
+        return File(result.Value.Content, result.Value.ContentType, fileName);
     }
 }

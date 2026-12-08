@@ -63,7 +63,7 @@ public class MinioService : IMinioService
         }
     }
 
-    public async Task<Stream> DownloadFileAsync(string objectName)
+    public async Task<DownloadedFile> DownloadFileAsync(string objectName)
     {
         try
         {
@@ -74,12 +74,16 @@ public class MinioService : IMinioService
                 .WithBucket(_bucketName)
                 .WithObject(objectName)
                 .WithCallbackStream(stream => stream.CopyTo(memoryStream));
-            
-            await _minioClient.GetObjectAsync(getArgs).ConfigureAwait(false);
-            
+
+            var stat = await _minioClient.GetObjectAsync(getArgs).ConfigureAwait(false);
+
             memoryStream.Position = 0;
 
-            return memoryStream;
+            var contentType = string.IsNullOrWhiteSpace(stat.ContentType)
+                ? "application/octet-stream"
+                : stat.ContentType;
+
+            return new DownloadedFile(memoryStream, contentType);
         }
         catch (ObjectNotFoundException)
         {
