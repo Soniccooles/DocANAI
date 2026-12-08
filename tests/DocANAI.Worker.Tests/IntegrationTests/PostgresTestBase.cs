@@ -12,8 +12,7 @@ namespace DocANAI.Worker.Tests.IntegrationTests;
 
 public abstract class PostgresTestBase
 {
-    protected static readonly IdOf<AIModel> SeededModelId =
-        IdOf<AIModel>.From(Guid.Parse("63e52989-344f-4800-9985-cba678713920"));
+    protected IdOf<AIModel> SeededModelId { get; private set; }
 
     protected static readonly IdOf<Priority> SeededPriorityId =
         IdOf<Priority>.From(Guid.Parse("11111111-1111-1111-1111-111111111111"));
@@ -34,6 +33,11 @@ public abstract class PostgresTestBase
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
         await new DatabaseSeeder(db, NullLogger<DatabaseSeeder>.Instance).SeedAsync("Development");
+        
+        SeededModelId = await db.AIModels
+            .Where(m => m.IsAvailable)
+            .Select(m => m.Id)
+            .FirstAsync();
     }
 
     [OneTimeTearDown]

@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import api from '../services/api'
 import { TaskError, TaskFailedError, TaskStageError, TaskTimeoutError } from '../utils/errors'
 
-import type { CreateTaskRequest, CreateTaskResponse, AddManualQuestionsRequest, StartTaskResponse, GetTaskStatusResponse, TaskStage, GetFormatResponse } from '../types/api'
+import type { CreateTaskRequest, CreateTaskResponse, AddManualQuestionsRequest, StartTaskResponse, GetTaskStatusResponse, TaskStage, GetFormatResponse, GetAiModelResponse } from '../types/api'
 
 export const STEPS = [
   { title: 'Добавьте источники' },
@@ -46,9 +46,12 @@ export const useTaskStore = defineStore('task', () => {
     error.value = null
 
     try {
-      selectedModelId.value = '63e52989-344f-4800-9985-cba678713920'
+      const { data } = await api.get<GetAiModelResponse[]>('/ai-models')
+      if (!data.length) throw new Error('Нет доступных моделей AI')
+
+      selectedModelId.value = data[0].id
     } catch (err: any) {
-      error.value = 'Ошибка загрузки модели AI'
+      error.value = 'Ошибка загрузки модели'
       throw err
     } finally {
       loading.value = false
