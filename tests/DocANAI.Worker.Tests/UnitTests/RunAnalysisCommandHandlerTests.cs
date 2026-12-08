@@ -114,8 +114,9 @@ public class RunAnalysisCommandHandlerTests
 
         await _answerGenerator.DidNotReceive().GenerateAnswerAsync(
             Arg.Any<string>(), Arg.Any<IReadOnlyList<RelevantChunk>>(), Arg.Any<Question>(), Arg.Any<CancellationToken>());
-        await _answersRepository.Received(1).AddRangeAsync(
-            Arg.Is<IEnumerable<Answer>>(answers => answers.Single().Text == NoInformationAnswer),
+        await _answersRepository.Received(1).ReplaceByTaskIdAsync(
+            _taskId,
+            Arg.Is<IReadOnlyCollection<Answer>>(answers => answers.Single().Text == NoInformationAnswer),
             Arg.Any<CancellationToken>());
     }
 
