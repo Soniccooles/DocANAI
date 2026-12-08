@@ -1,5 +1,5 @@
 using System.Text;
-using DocANAI.Worker.Infrastructure.Parsing;
+using DocANAI.Worker.Infrastructure.Parsing.Extractors;
 
 namespace DocANAI.Worker.Tests.UnitTests;
 
@@ -12,6 +12,6 @@ public class TxtDocumentTextExtractorTests
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text));
         
         Assert.ThrowsAsync<InvalidDataException>(
-            async () => await TxtDocumentTextExtractor.ExtractAsync(stream, CancellationToken.None));
+            async () => await new TxtDocumentTextExtractor().ExtractAsync(stream, CancellationToken.None));
     }
 }

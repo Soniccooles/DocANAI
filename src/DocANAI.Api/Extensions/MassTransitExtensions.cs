@@ -1,7 +1,7 @@
 using DocANAI.Api.Common.Settings;
 using MassTransit;
 
-namespace DocANAI.Api.Infrastructure.Messaging;
+namespace DocANAI.Api.Extensions;
 
 public static class MassTransitExtensions
 {

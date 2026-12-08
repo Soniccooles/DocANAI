@@ -45,6 +45,6 @@ internal sealed class StartTaskCommandHandler(
         await publishEndpoint.Publish(new ProcessTaskMessage(command.TaskId), ct);
 
         return Result.Success<StartTaskResponse, string>(
-            new StartTaskResponse(command.TaskId, task.Status.ToString()));
+            new StartTaskResponse(command.TaskId, task.Status.ToContract()));
     }
 }

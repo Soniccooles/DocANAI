@@ -14,7 +14,7 @@ export interface CreateTaskRequest {
 export interface CreateTaskResponse {
   taskId: string
   modelId: string
-  status: string
+  status: TaskStatus
   ollamaModelName: string
 }
 
@@ -24,13 +24,12 @@ export interface AddManualQuestionsRequest {
 
 export interface StartTaskResponse {
   taskId: string
-  status: string
+  status: TaskStatus
 }
 
 export interface GetTaskStatusResponse {
   taskId: string
   objectName: string
-  isReady: boolean
   status: TaskStatus
 }
 

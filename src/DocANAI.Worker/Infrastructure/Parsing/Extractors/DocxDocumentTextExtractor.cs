@@ -1,10 +1,12 @@
 using DocumentFormat.OpenXml.Packaging;
 
-namespace DocANAI.Worker.Infrastructure.Parsing;
+namespace DocANAI.Worker.Infrastructure.Parsing.Extractors;
 
-internal static class DocxDocumentTextExtractor
+internal sealed class DocxDocumentTextExtractor : IDocumentTextExtractor
 {
-    public static Task<string> ExtractAsync(Stream content, CancellationToken ct)
+    public IReadOnlyCollection<string> SupportedExtensions { get; } = [".docx"];
+    
+    public Task<string> ExtractAsync(Stream content, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 

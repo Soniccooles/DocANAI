@@ -9,18 +9,15 @@ using MediatR;
 
 namespace DocANAI.Worker.Features.BuildReport;
 
-public class BuildExcelReportCommandHandler(
+public class BuildReportCommandHandler(
     IAnswersRepository answersRepository,
     IQuestionsRepository questionsRepository,
     IReportsRepository reportsRepository,
-    IExcelReportBuilder reportBuilder,
+    IReportBuilder reportBuilder,
     IObjectStorageService storageService)
-    : IRequestHandler<BuildExcelReportCommand>
+    : IRequestHandler<BuildReportCommand>
 {
-    private const string ReportExtension = ".xlsx";
-    private const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    
-    public async Task Handle(BuildExcelReportCommand request, CancellationToken ct)
+    public async Task Handle(BuildReportCommand request, CancellationToken ct)
     {
         var questions = await questionsRepository.GetByTaskIdAsync(request.TaskId, ct);
         var answers = await answersRepository.GetAnswersByTaskIdAsync(request.TaskId, ct);
@@ -33,10 +30,10 @@ public class BuildExcelReportCommandHandler(
             })
             .ToList();
 
-        var reportObjectName = $"reports/{request.TaskId:N}/{Guid.NewGuid()}.xlsx";
+        var reportObjectName = $"reports/{(Guid)request.TaskId:N}/{Guid.NewGuid()}{reportBuilder.Extension}";
         await using (var reportStream = reportBuilder.Build(reportRows))
         {
-            await storageService.UploadAsync(reportObjectName, reportStream, ExcelContentType, ct);
+            await storageService.UploadAsync(reportObjectName, reportStream, reportBuilder.ContentType, ct);
         }
 
         var existingReport = await reportsRepository.GetByTaskIdAsync(request.TaskId, ct);
@@ -45,7 +42,7 @@ public class BuildExcelReportCommandHandler(
             var report = Report.Create(
                 IdOf<Report>.New(),
                 request.TaskId,
-                ReportExtension,
+                reportBuilder.Extension,
                 reportObjectName);
 
             await reportsRepository.AddAsync(report, ct);

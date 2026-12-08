@@ -7,6 +7,7 @@ using DocANAI.Worker.Infrastructure.Llm;
 using DocANAI.Worker.Infrastructure.Llm.Ollama;
 using DocANAI.Worker.Infrastructure.Messaging;
 using DocANAI.Worker.Infrastructure.Parsing;
+using DocANAI.Worker.Infrastructure.Parsing.Extractors;
 using DocANAI.Worker.Infrastructure.Reports;
 using DocANAI.Worker.Infrastructure.Storage;
 using Microsoft.Extensions.Options;
@@ -29,8 +30,8 @@ builder.ConfigureServices((context, services) =>
     services.AddTransient<IEmbeddingClient>(sp => sp.GetRequiredService<OllamaClient>());
     services.AddTransient<IOllamaClient>(sp => sp.GetRequiredService<OllamaClient>());
     services.AddSingleton<IObjectStorageService, MinioObjectStorageService>();
-    services.AddSingleton<IDocumentTextExtractor, DocumentTextExtractor>();
-    services.AddSingleton<IExcelReportBuilder, ExcelReportBuilder>();
+    services.AddSingleton<DocumentTextExtractorResolver>();
+    services.AddSingleton<IReportBuilder, ExcelReportBuilder>();
     services.AddSingleton<IDocumentChunker, DocumentChunker>();
     services.AddScoped<IAnswerGenerator, AnswerGenerator>();
     services.AddHostedService<OllamaModelLoader>();
@@ -48,6 +49,10 @@ builder.ConfigureContainer<ContainerBuilder>((context, containerBuilder) =>
     {
         ConnectionString = connectionString
     });
+    containerBuilder.RegisterAssemblyTypes(typeof(Program).Assembly)
+        .AssignableTo<IDocumentTextExtractor>()
+        .As<IDocumentTextExtractor>()
+        .SingleInstance();
 });
 
 var host = builder.Build();

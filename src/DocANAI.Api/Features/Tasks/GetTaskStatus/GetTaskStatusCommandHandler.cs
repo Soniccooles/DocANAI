@@ -22,22 +22,12 @@ internal sealed class GetTaskStatusCommandHandler(
             return Result.Failure<GetTaskStatusResponse, string>("Access denied");
 
         var maybeReport = await reportsRepository.GetByTaskIdAsync(command.TaskId, ct);
-        if (maybeReport.HasNoValue)
-        {
-            return new GetTaskStatusResponse(
-                command.TaskId,
-                string.Empty,
-                false,
-                task.Status.ToString()
-            );
-        }
+        var objectName = maybeReport.HasValue ? maybeReport.Value.FilePath : string.Empty;
 
-        var report = maybeReport.Value;
         return new GetTaskStatusResponse(
             command.TaskId,
-            report.FilePath,
-            true,
-            task.Status.ToString()
+            objectName,
+            task.Status.ToContract()
         );
     }
 }

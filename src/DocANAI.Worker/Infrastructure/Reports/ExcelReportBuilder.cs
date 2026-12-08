@@ -2,8 +2,11 @@ using ClosedXML.Excel;
 
 namespace DocANAI.Worker.Infrastructure.Reports;
 
-public sealed class ExcelReportBuilder : IExcelReportBuilder
+public sealed class ExcelReportBuilder : IReportBuilder
 {
+    public string Extension => ".xlsx";
+    public string ContentType => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
     public MemoryStream Build(IReadOnlyList<ReportRow> rows)
     {
         using var workbook = new XLWorkbook();

@@ -10,16 +10,18 @@ public sealed class OllamaSettings
     public int GetAvailableModelsTimeoutSeconds { get; set; } = 10;
     
     public int PullTimeoutSeconds { get; set; } = 1800;
+    
+    public int MaxRetries { get; set; } = 3;
+    
+    public int RetryDelaySeconds { get; set; } = 2;
 
     // Generative Model Settings
     public int GenerateTimeoutSeconds { get; set; } = 300;
 
-    public int MaxRetries { get; set; } = 3;
-
-    public int RetryDelaySeconds { get; set; } = 2;
-
     public int NumCtx { get; set; } = 8192;
-
+    
+    public string AnswerPromptPath { get; set; } = "Assets/prompts/answer.txt";
+    
     // Embedding Model settings
     public string EmbeddingModel { get; set; } = string.Empty;
 
