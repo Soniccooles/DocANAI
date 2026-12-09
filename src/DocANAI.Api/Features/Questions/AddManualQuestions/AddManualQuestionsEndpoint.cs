@@ -15,9 +15,18 @@ namespace DocANAI.Api.Features.Questions.AddManualQuestions;
 [Tags("Tasks")]
 public sealed class AddManualQuestionsEndpoint(IMediator mediator) : ControllerBase
 {
+    
     /// <summary>
     /// Adds manually written questions to an existing processing task.
     /// </summary>
+    /// <param name="taskId">Task identifier</param>
+    /// <param name="request">Questions with their numbers and texts</param>
+    /// <param name="ct">Cancellation token</param>
+    /// <returns>Task identifier and number of added questions</returns>
+    /// <response code="200">Questions added</response>
+    /// <response code="400">Questions payload is missing or a question exceeds 800 characters</response>
+    /// <response code="401">User not authenticated</response>
+    /// <response code="500">Unexpected server error</response>
     [HttpPost("{taskId:guid}/questions/manual")]
     [ProducesResponseType(typeof(AddManualQuestionsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

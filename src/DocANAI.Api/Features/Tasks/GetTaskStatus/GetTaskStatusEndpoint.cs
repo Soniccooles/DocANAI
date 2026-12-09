@@ -17,11 +17,16 @@ namespace DocANAI.Api.Features.Tasks.GetTaskStatus;
 public sealed class GetTaskStatusEndpoint(IMediator mediator) : ControllerBase
 {
     /// <summary>
-    /// Gets information about the status of a task.
+    /// Gets the processing status of a task.
     /// </summary>
     /// <param name="taskId">Task identifier</param>
     /// <param name="ct">Cancellation token</param>
-    /// <returns>Report object name and readiness status</returns>
+    /// <returns>Task identifier, report object name and status: InQueue, Processing, Done or Failed. Done and Failed are final</returns>
+    /// <response code="200">Status returned</response>
+    /// <response code="400">Invalid request</response>
+    /// <response code="401">User not authenticated</response>
+    /// <response code="404">Task not found</response>
+    /// <response code="500">Unexpected server error</response>
     [HttpGet("{taskId:guid}/status")]
     [ProducesResponseType(typeof(GetTaskStatusResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

@@ -19,7 +19,7 @@ public sealed class GetAIModelsEndpoint(IMediator mediator) : ControllerBase
     /// Lists AI models that can be selected when creating a processing task.
     /// </summary>
     /// <param name="includeUnavailable">Include models marked as unavailable in the database.</param>
-    /// <param name="ct"></param>
+    /// <param name="ct">Cancellation token</param>
     [HttpGet]
     [ProducesResponseType(typeof(List<AIModelDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
