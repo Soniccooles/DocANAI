@@ -50,7 +50,7 @@ export default function (data) {
     const uploadRes = http.post(
         `${baseUrl}/filestorage/upload?taskId=${taskId}&isQuestionFile=false`,
         { file: http.file(documentFile, 'requirements.md', 'text/markdown') },
-        { headers: authHeaders },
+        { headers: authHeaders, tags: { name: 'upload' } },
     );
     uploadDuration.add(uploadRes.timings.duration);
     check(uploadRes, { 'file uploaded': (r) => r.status === 200 });
@@ -58,7 +58,7 @@ export default function (data) {
     const questionsRes = http.post(
         `${baseUrl}/tasks/${taskId}/questions/manual`,
         JSON.stringify({ questions: [{ questionNumber: 1, text: 'Какие роли пользователей предусмотрены в системе?' }] }),
-        { headers: jsonHeaders },
+        { headers: jsonHeaders, tags: { name: 'add_questions' } },
     );
     addQuestionsDuration.add(questionsRes.timings.duration);
     check(questionsRes, { 'questions added': (r) => r.status === 200 });
