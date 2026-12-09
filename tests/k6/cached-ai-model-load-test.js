@@ -8,8 +8,10 @@ export const options = {
         { duration: '10s', target: 0 },
     ],
     thresholds: {
-        http_req_duration: ['p(95)<500'], 
+        http_req_duration: ['p(95)<500'],
     },
+
+    summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
 };
 
 export function setup() {
@@ -18,12 +20,12 @@ export function setup() {
     const password = 'TemporaryPassword123!';
 
     const headers = { 'Content-Type': 'application/json' };
-    
+
     http.post(`${authUrl}/register`, JSON.stringify({
         username: uniqueUsername,
         password: password
     }), { headers });
-    
+
     const loginRes = http.post(`${authUrl}/login`, JSON.stringify({
         username: uniqueUsername,
         password: password
@@ -36,7 +38,7 @@ export function setup() {
     } catch (e) {
         console.error('Не удалось получить токен при входе: ' + loginRes.body);
     }
-    
+
     return { token: token };
 }
 
@@ -51,7 +53,7 @@ export default function (data) {
     };
 
     const res = http.get(url, params);
-    
+
     check(res, {
         'status is 200': (r) => r.status === 200,
         'transaction time OK': (r) => r.timings.duration < 500,
