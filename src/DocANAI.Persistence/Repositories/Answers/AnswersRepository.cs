@@ -16,4 +16,16 @@ internal sealed class AnswersRepository(PostgreSqlDbContext dbContext) : BaseRep
             .Where(a => a.TaskId == taskId)
             .OrderBy(a => a.CreatedAt)
             .ToListAsync(ct);
+    
+    public async Task ReplaceByTaskIdAsync(IdOf<ProcessingTask> taskId, IReadOnlyCollection<Answer> answers, CancellationToken ct = default)
+    {
+        await using var transaction = await DbContext.Database.BeginTransactionAsync(ct);
+
+        await DbContext.Answers
+            .Where(a => a.TaskId == taskId)
+            .ExecuteDeleteAsync(ct);
+        await AddRangeAsync(answers, ct);
+
+        await transaction.CommitAsync(ct);
+    }
 }

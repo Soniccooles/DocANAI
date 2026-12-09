@@ -45,9 +45,9 @@ public class BuildReportCommandHandlerTests
             .Returns(Task.FromResult(string.Empty));
 
         var handler = new BuildReportCommandHandler(
-            answersRepository, questionsRepository, reportsRepository, reportBuilder, storage);
+            answersRepository, questionsRepository, reportsRepository, new ReportBuilderResolver([reportBuilder]), storage);
 
-        await handler.Handle(new BuildReportCommand(taskId), CancellationToken.None);
+        await handler.Handle(new BuildReportCommand(taskId, Extension), CancellationToken.None);
 
         await storage.Received(1).UploadAsync(Arg.Any<string>(), Arg.Any<Stream>(), ContentType, Arg.Any<CancellationToken>());
         

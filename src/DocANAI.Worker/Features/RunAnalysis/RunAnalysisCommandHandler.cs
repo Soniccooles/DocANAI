@@ -74,6 +74,6 @@ public class RunAnalysisCommandHandler(
                 modelAccuracy: 0m));
         }
 
-        await answersRepository.AddRangeAsync(answers, ct);
+        await answersRepository.ReplaceByTaskIdAsync(request.TaskId, answers, ct);
     }
 }

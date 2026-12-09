@@ -47,7 +47,7 @@ internal sealed class ProcessTaskCommandHandler(
             await mediator.Send(new RunAnalysisCommand(taskId), ct);
 
             logger.LogInformation("Task {TaskId}: Generating report...", (Guid)taskId);
-            await mediator.Send(new BuildReportCommand(taskId), ct);
+            await mediator.Send(new BuildReportCommand(taskId, request.ReportFormat), ct);
 
             task.Complete();
             await repository.UpdateAsync(task, ct);
@@ -55,6 +55,12 @@ internal sealed class ProcessTaskCommandHandler(
         }
         catch (Exception ex)
         {
+            if (!request.IsLastAttempt)
+            {
+                logger.LogWarning(ex, "Processing failed for task {TaskId}, will be retried", (Guid)taskId);
+                throw;
+            }
+
             logger.LogError(ex, "Processing failed for task {TaskId}", (Guid)taskId);
             await FailTaskAsync(taskId, ct);
             throw;

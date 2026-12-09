@@ -9,4 +9,5 @@ public interface IReportsRepository
 {
     Task AddAsync(Report report, CancellationToken ct = default);
     Task<Maybe<Report>> GetByTaskIdAsync(IdOf<ProcessingTask> taskId, CancellationToken ct = default);
+    Task UpdateAsync(Report report, CancellationToken ct = default);
 }

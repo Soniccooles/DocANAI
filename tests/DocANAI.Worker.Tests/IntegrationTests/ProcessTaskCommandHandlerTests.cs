@@ -35,7 +35,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         services.AddSingleton(storage);
         services.AddSingleton(answerGenerator);
         services.AddSingleton<DocumentTextExtractorResolver>();
-        services.AddSingleton<IReportBuilder, ExcelReportBuilder>();
+        services.AddSingleton<ReportBuilderResolver>();
         services.AddSingleton<IDocumentChunker, DocumentChunker>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ProcessTaskCommand).Assembly));
 
@@ -51,6 +51,11 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         builder.RegisterAssemblyTypes(typeof(ProcessTaskCommand).Assembly)
             .AssignableTo<IDocumentTextExtractor>()
             .As<IDocumentTextExtractor>()
+            .SingleInstance();
+        
+        builder.RegisterAssemblyTypes(typeof(ProcessTaskCommand).Assembly)
+            .AssignableTo<IReportBuilder>()
+            .As<IReportBuilder>()
             .SingleInstance();
         
         return builder.Build();
@@ -80,7 +85,7 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         await using var scope = container.BeginLifetimeScope();
         var mediator = scope.Resolve<IMediator>();
 
-        await mediator.Send(new ProcessTaskCommand(taskId));
+        await mediator.Send(new ProcessTaskCommand(taskId, ".xlsx", true));
     }
 
     private async Task RestartTaskAsync(IdOf<ProcessingTask> taskId)
@@ -136,6 +141,42 @@ public class ProcessTaskCommandHandlerTests : PostgresTestBase
         {
             Assert.That(task.Status, Is.EqualTo(TaskStatusEnum.Done));
             Assert.That(indexes, Is.EqualTo(Enumerable.Range(0, expectedChunks)));
+        });
+    }
+    
+    [Test]
+    public async Task process_task_again_replaces_answers_and_report()
+    {
+        var text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "TestData", "russian_article.txt"));
+        var taskId = await SeedTaskAsync();
+
+        var uploadedNames = new List<string>();
+        var storage = Substitute.For<IObjectStorageService>();
+        storage.DownloadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(_ => new MemoryStream(Encoding.UTF8.GetBytes(text)));
+        storage.UploadAsync(Arg.Do<string>(name => uploadedNames.Add(name)), Arg.Any<Stream>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(string.Empty));
+
+        var answerGenerator = Substitute.For<IAnswerGenerator>();
+        answerGenerator.GenerateAnswerAsync(Arg.Any<string>(), Arg.Any<IReadOnlyList<RelevantChunk>>(), Arg.Any<Question>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult("Тестовый ответ"));
+
+        await using var container = BuildContainer(storage, answerGenerator);
+
+        await ProcessAsync(container, taskId);
+        await RestartTaskAsync(taskId);
+        await ProcessAsync(container, taskId);
+
+        await using var db = CreateDbContext();
+        var answersCount = await db.Answers.CountAsync(a => a.TaskId == taskId);
+        var reports = await db.Reports.Where(r => r.TaskId == taskId).ToListAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answersCount, Is.EqualTo(1));
+            Assert.That(uploadedNames, Has.Count.EqualTo(2));
+            Assert.That(reports, Has.Count.EqualTo(1));
+            Assert.That(reports[0].FilePath, Is.EqualTo(uploadedNames[1]));
         });
     }
 }

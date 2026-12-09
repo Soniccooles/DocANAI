@@ -13,12 +13,13 @@ public class BuildReportCommandHandler(
     IAnswersRepository answersRepository,
     IQuestionsRepository questionsRepository,
     IReportsRepository reportsRepository,
-    IReportBuilder reportBuilder,
+    ReportBuilderResolver reportBuilderResolver,
     IObjectStorageService storageService)
     : IRequestHandler<BuildReportCommand>
 {
     public async Task Handle(BuildReportCommand request, CancellationToken ct)
     {
+        var reportBuilder = reportBuilderResolver.Resolve(request.ReportExtension);
         var questions = await questionsRepository.GetByTaskIdAsync(request.TaskId, ct);
         var answers = await answersRepository.GetAnswersByTaskIdAsync(request.TaskId, ct);
 
@@ -37,15 +38,19 @@ public class BuildReportCommandHandler(
         }
 
         var existingReport = await reportsRepository.GetByTaskIdAsync(request.TaskId, ct);
-        if (existingReport.HasNoValue)
+        if (existingReport.HasValue)
         {
-            var report = Report.Create(
-                IdOf<Report>.New(),
-                request.TaskId,
-                reportBuilder.Extension,
-                reportObjectName);
-
-            await reportsRepository.AddAsync(report, ct);
+            existingReport.Value.ReplaceFile(reportBuilder.Extension, reportObjectName);
+            await reportsRepository.UpdateAsync(existingReport.Value, ct);
+            return;
         }
+        
+        var report = Report.Create(
+            IdOf<Report>.New(),
+            request.TaskId,
+            reportBuilder.Extension,
+            reportObjectName);
+
+        await reportsRepository.AddAsync(report, ct);
     }
 }

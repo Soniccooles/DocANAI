@@ -26,6 +26,12 @@ public sealed class Report : AuditableEntity<IdOf<Report>>
         DeletionDate = deletionDate;
     }
 
+    public void ReplaceFile(string extension, string filePath)
+    {
+        Extension = extension;
+        FilePath = filePath;
+    }
+    
     public static Report Create(
         IdOf<Report> id,
         IdOf<ProcessingTask> taskId,

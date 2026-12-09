@@ -4,5 +4,5 @@ using MediatR;
 
 namespace DocANAI.Worker.Features.BuildReport;
 
-public sealed record BuildReportCommand(IdOf<ProcessingTask> TaskId) 
+public sealed record BuildReportCommand(IdOf<ProcessingTask> TaskId, string ReportExtension)
     : IRequest;

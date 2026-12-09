@@ -20,7 +20,9 @@ export const useTaskStore = defineStore('task', () => {
   const questionsText = ref('')
   const questionsFile = ref<File | null>(null)
   const inputFormats = ref<GetFormatResponse[]>([])
-
+  const outputFormats = ref<GetFormatResponse[]>([])
+  const selectedReportFormat = ref<string | null>(null)
+  
   const taskId = ref<string | null>(null)
   const reportObjectName = ref<string | null>(null)
 
@@ -58,14 +60,16 @@ export const useTaskStore = defineStore('task', () => {
     }
   }
 
-  const loadInputFormats = async () => {
-    if (inputFormats.value.length) return
-    
+  const loadFormats = async () => {
+    if (inputFormats.value.length || outputFormats.value.length) return
+
     formatsError.value = null
-    
+
     try {
-      const { data } = await api.get<GetFormatResponse[]>('/formats', { params: { role: 'Input' } })
-      inputFormats.value = data
+      const { data } = await api.get<GetFormatResponse[]>('/formats')
+      inputFormats.value = data.filter(f => f.roles.includes('Input'))
+      outputFormats.value = data.filter(f => f.roles.includes('Output'))
+      selectedReportFormat.value = outputFormats.value[0]?.extension ?? null
     } catch (err: any) {
       formatsError.value = 'Не удалось загрузить список форматов'
     }
@@ -133,8 +137,11 @@ export const useTaskStore = defineStore('task', () => {
       }
       
       stage = 'start'
+
+      await api.post<StartTaskResponse>(`/tasks/${taskId.value}/start`, null, {
+        params: { reportFormat: selectedReportFormat.value ?? undefined }
+      })
       
-      await api.post<StartTaskResponse>(`/tasks/${taskId.value}/start`)
       currentStep.value = 3
       
       stage = 'poll'
@@ -243,6 +250,8 @@ export const useTaskStore = defineStore('task', () => {
     goToPreviousStep,
     submitTask,
     downloadReport,
-    loadInputFormats
+    outputFormats,
+    selectedReportFormat,
+    loadFormats
   }
 })
