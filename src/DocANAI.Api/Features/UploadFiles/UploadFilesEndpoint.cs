@@ -29,8 +29,9 @@ public sealed class UploadFilesEndpoint(IMediator mediator) : ControllerBase
     /// <param name="ct">Cancellation token</param>
     /// <returns>Metadata of the uploaded file</returns>
     /// <response code="200">File uploaded and metadata recorded successfully</response>
-    /// <response code="400">Invalid request parameters or upload failure</response>
+    /// <response code="400">Invalid request parameters, file exceeds 100 MB or upload failure</response>
     /// <response code="401">User not authenticated</response>
+    /// <response code="500">Unexpected server error</response>
     [HttpPost("upload")]
     [RequestSizeLimit(UploadFilesCommandHandler.MaxFileSizeBytes + 1024 * 1024)] // 100 MB + multipart часть запроса
     [ProducesResponseType(typeof(UploadFileResponse), StatusCodes.Status200OK)]

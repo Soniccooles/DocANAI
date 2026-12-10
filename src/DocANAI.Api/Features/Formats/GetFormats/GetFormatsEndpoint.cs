@@ -20,7 +20,7 @@ public sealed class GetFormatsEndpoint(IMediator mediator) : ControllerBase
     /// Lists formats, optionally filtered by role.
     /// </summary>
     /// <param name="role">Specify role to filter by. All formats if omitted</param>
-    /// <param name="ct"></param>
+    /// <param name="ct">Cancellation token</param>
     [HttpGet]
     [ProducesResponseType(typeof(List<FormatDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

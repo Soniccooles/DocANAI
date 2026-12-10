@@ -16,8 +16,11 @@ namespace DocANAI.Api.Features.DownloadReport;
 public sealed class DownloadReportEndpoint(IMediator mediator) : ControllerBase
 {
     /// <summary>
-    /// Downloads a report file associated with the task
+    /// Downloads a report file associated with the task.
     /// </summary>
+    /// <remarks>
+    /// The file format matches the reportFormat passed when the task was started (.xlsx or .docx), the response Content-Type is set accordingly.
+    /// </remarks>
     /// <param name="objectName">Unique path/name of the object in S3 bucket</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>Report file stream as an attachment</returns>
@@ -25,6 +28,7 @@ public sealed class DownloadReportEndpoint(IMediator mediator) : ControllerBase
     /// <response code="400">Invalid object name</response>
     /// <response code="401">User not authenticated</response>
     /// <response code="404">File not found in storage</response>
+    /// <response code="500">Unexpected server error</response>
     [HttpGet("download")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

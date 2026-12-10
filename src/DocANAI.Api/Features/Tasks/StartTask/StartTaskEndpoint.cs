@@ -16,8 +16,16 @@ namespace DocANAI.Api.Features.Tasks.StartTask;
 public sealed class StartTaskEndpoint(IMediator mediator) : ControllerBase
 {
     /// <summary>
-    /// Starts task processing: updates status and publishes a message to RabbitMQ.
+    /// Starts task processing: sets the task status and publishes a message to RabbitMQ.
     /// </summary>
+    /// <param name="taskId">Task identifier</param>
+    /// <param name="reportFormat">Report file extension with the Output role, for example .xlsx or .docx. Defaults to .xlsx</param>
+    /// <param name="ct">Cancellation token</param>
+    /// <returns>Task identifier and its new status</returns>
+    /// <response code="200">Task queued for processing</response>
+    /// <response code="400">Task not found, cannot be started or report format is not supported</response>
+    /// <response code="401">User not authenticated</response>
+    /// <response code="500">Unexpected server error</response>
     [HttpPost("{taskId:guid}/start")]
     [ProducesResponseType(typeof(StartTaskResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
